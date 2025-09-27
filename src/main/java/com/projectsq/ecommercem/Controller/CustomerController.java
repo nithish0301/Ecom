@@ -32,6 +32,7 @@ public class CustomerController {
 
     @PostMapping("/update")
     public Customer updateCustomer(@Valid @RequestBody  Customer customer) {
+        //customer doesnt know what id has been asigned
         String email = customer.getEmail();
         return customerService.updateCustomer(email, customer);
     }

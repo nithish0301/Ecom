@@ -49,7 +49,7 @@ public class ProductController {
     }
 
     @DeleteMapping("delete/{id}")
-    public ResponseEntity<Product> deleteProduct(@RequestParam  Long id){
+    public ResponseEntity<Product> deleteProduct(@PathVariable  Long id){
         productService.deleteById(id);
         return new ResponseEntity<>(HttpStatus.OK);
     }

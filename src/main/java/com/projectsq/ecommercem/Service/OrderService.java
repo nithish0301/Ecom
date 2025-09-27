@@ -21,5 +21,7 @@ public interface OrderService {
 
     public Order cancel(Long orderid,Long customerid);
 
+    public Order update(Long orderid,Order order);
+
 
 }

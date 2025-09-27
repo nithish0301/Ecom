@@ -61,19 +61,17 @@ public class ProductServiceImpl implements ProductService {
     }
 
     public Product updateproduct(Long id,Product product){
-        Optional<Product> current = productRepository.findByProductId(id);
-        if(current.isPresent()) {
-            current.get().setTitle(product.getTitle());
-            current.get().setPrice(product.getPrice());
-            current.get().setQuantity(product.getQuantity());
-            current.get().setDescription(product.getDescription());
+        Product current = productRepository.findByProductId(id).orElseThrow(() -> new ProductNotFoundException(id));
 
-            return productRepository.save(current.get());
+            current.setTitle(product.getTitle());
+            current.setPrice(product.getPrice());
+            current.setQuantity(product.getQuantity());
+            current.setDescription(product.getDescription());
+            current.setTaxable(product.isTaxable());
+            return productRepository.save(current);
+
         }
-        else{
-            throw new ProductNotFoundException(id);
-        }
-    }
+
 
 
     @Override
@@ -84,6 +82,7 @@ public class ProductServiceImpl implements ProductService {
         else{
             throw new ProductNotFoundException(id);
         }
+
     }
 
     public Product writeReview(ReviewDTO reviewreq) {
@@ -92,6 +91,7 @@ public class ProductServiceImpl implements ProductService {
                 orElseThrow( ()-> new CustomerNotFoundException(reviewreq.getCustomerid()));
         Product product = productRepository.findById(reviewreq.getProductid()).
                 orElseThrow(()-> new ProductNotFoundException(reviewreq.getProductid()));
+
         Optional<Review> rev = reviewRepository.findByCustomerAndProduct(customer, product);
         if(rev.isPresent()){
             rev.get().setComment(reviewreq.getComment());

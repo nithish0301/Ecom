@@ -78,12 +78,14 @@ public class OrderServiceImpl implements OrderService {
 
             Integer reqquantity = items.getQuantity();
             if (reqquantity <= pd.getQuantity()) {
+
                 orderItems.setQuantity(reqquantity);
                 //increasing price
                 totalprice = totalprice + (reqquantity * pd.getPrice());
+                // changing the quantity
                 int newQuant = pd.getQuantity() - reqquantity;
-                pd.setQuantity(newQuant);
-                productRepository.save(pd);
+                //pd.setQuantity(newQuant);
+                //productRepository.save(pd);
             } else {
                 throw new QuantityException(pd.getQuantity(), pd.getTitle());
             }
@@ -93,7 +95,7 @@ public class OrderServiceImpl implements OrderService {
             // bidirectional -- saving into orderItems
             orderItems.setOrder(order);
 
-            orderItems.setPriceatpurchase(pd.getPrice());
+            orderItems.setPriceatpurchase(pd.getPrice()*items.getQuantity());
 
             orderItemsList.add(orderItems);
             //orderItemRepository.save(orderItems);
@@ -105,7 +107,7 @@ public class OrderServiceImpl implements OrderService {
 
 
         //tax
-        double tax = calculateTax(address.getState());
+        double tax = calculateTax(address.getState().toLowerCase());
         order.setTax(tax);
 
         // total after tax
@@ -142,17 +144,26 @@ public class OrderServiceImpl implements OrderService {
 
         payment.setPaymentstatus("SUCCESS");
 
-        // order.getPayment().setTotalamount(totalAfterTax);
 
         if (payment.getPaymentstatus().equals("SUCCESS")) {
             order.setStatus(Status.Placed);
             // intates a delivery to another API
             order.setDeliveryStatus(Status.DeliveryIntiated);
 
+            // delivery API
+
             // if we get a reponse from another party API we will change status  to Delivered
             order.setDeliveryStatus(Status.Delivered);
             //confirmation code from third party api
             payment.setConfirmationcode("HGNKENDWONFR");
+            // change quantity only if payment is successfull
+
+            for(OrderItems items : orderItemsList){
+                Product pd = items.getProduct();
+                int newquant = pd.getQuantity()-items.getQuantity();
+                pd.setQuantity(newquant);
+                productRepository.save(pd);
+            }
         } else {
             order.setStatus(Status.Notplaced);
         }
@@ -233,6 +244,7 @@ public class OrderServiceImpl implements OrderService {
         if(order.getStatus().equals(Status.Placed)&& (order.getDeliveryStatus().equals(Status.Delivered))){
             //intiate return
             order.setStatus(Status.Cancelled);
+            order.setDeliveryStatus(Status.ReturnIntiated);
             // traverse through each orderitem
             for(OrderItems orderItems : order.getOrderItems()) {
                 //get order quntity
@@ -253,20 +265,34 @@ public class OrderServiceImpl implements OrderService {
     }
 
 
+    // update order
+    public Order update(Long id,Order order){
+        Order current = orderRepository.findById(id).orElseThrow(() ->  new OrderNotFoundException(id));
+        current.setStatus(order.getStatus());
+        current.setPayment(order.getPayment());
+        current.setShippingAddress(order.getShippingAddress());
+        current.setCustomer(order.getCustomer());
+    return orderRepository.save(current);
+    }
+
+
+
+
+
 
 
     // Price Calcualtor:
     private static final Map<String, Double> STATE_TAX_MAP = new HashMap<>();
     static {
-        STATE_TAX_MAP.put("Texas", 8.25);
-        STATE_TAX_MAP.put("California", 7.25);
-        STATE_TAX_MAP.put("NewYork", 4.00);
-        STATE_TAX_MAP.put("Florida", 6.00);
-        STATE_TAX_MAP.put("Illinois", 6.25);
-        STATE_TAX_MAP.put("Mexico", 5.00);
-        STATE_TAX_MAP.put("NorthernMexico", 4.00);
-        STATE_TAX_MAP.put("Utah", 3.00);
-        STATE_TAX_MAP.put("Ohio", 5.00);
+        STATE_TAX_MAP.put("texas", 8.25);
+        STATE_TAX_MAP.put("california", 7.25);
+        STATE_TAX_MAP.put("newyork", 4.00);
+        STATE_TAX_MAP.put("florida", 6.00);
+        STATE_TAX_MAP.put("illinois", 6.25);
+        STATE_TAX_MAP.put("mexico", 5.00);
+        STATE_TAX_MAP.put("northernmexico", 4.00);
+        STATE_TAX_MAP.put("utah", 3.00);
+        STATE_TAX_MAP.put("ohio", 5.00);
 
     }
 
@@ -274,3 +300,12 @@ public class OrderServiceImpl implements OrderService {
         return STATE_TAX_MAP.getOrDefault(state, 5.0);
     }
 }
+
+/*
+unit testing -
+
+JUNIT
+GIT
+
+JENKINS
+ */

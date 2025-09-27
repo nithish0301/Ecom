@@ -1,5 +1,6 @@
 package com.projectsq.ecommercem.Service;
 
+import com.projectsq.ecommercem.Exceptions.CustomerAlreadyException;
 import com.projectsq.ecommercem.Model.Customer;
 import com.projectsq.ecommercem.Repositories.CustomerRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,8 +22,7 @@ public class CustomerServiceImpl implements CustomerService {
     public Customer createCustomer(Customer customer) {
         String email = customer.getEmail();
         if(customerRepository.findByEmail(email).isPresent()) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "Customer with this Email already exists");
+            throw new CustomerAlreadyException(email);
         }
         return customerRepository.save(customer);
     }

@@ -59,4 +59,9 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(exception.getMessage());
     }
 
+    @ExceptionHandler
+    public ResponseEntity<String>  handleCustomerAlreadyException(CustomerAlreadyException exception){
+        return ResponseEntity.badRequest().body(exception.getMessage());
+    }
+
 }
